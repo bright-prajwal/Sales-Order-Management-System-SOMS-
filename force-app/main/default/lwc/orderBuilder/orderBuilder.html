@@ -1,0 +1,38 @@
+<template>
+  <lightning-card title="Order Builder" icon-name="standard:order">
+    <div class="slds-p-around_medium">
+      <lightning-combobox name="product" label="Select product" options={productOptions} value={selectedProductId} onchange={handleProductChange}></lightning-combobox>
+
+      <template if:true={selectedProductPrice}>
+        <p>Live price: {selectedProductPrice} {selectedProductCurrency}</p>
+      </template>
+
+      <lightning-input type="number" label="Quantity" value={selectedQuantity} onchange={handleQtyChange}></lightning-input>
+      <lightning-button variant="brand" label="Add Line" onclick={addLine}></lightning-button>
+
+      <template if:true={lines.length}>
+        <table class="slds-table slds-table_cell-buffer slds-m-top_medium">
+          <thead>
+            <tr class="slds-text-title_caps">
+              <th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Unit Price</th><th scope="col">Line Total</th><th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template for:each={lines} for:item="l">
+              <tr key={l.id}>
+                <td>{l.productName}</td>
+                <td>{l.quantity}</td>
+                <td>{l.unitPrice}</td>
+                <td>{l.lineTotal}</td>
+                <td><lightning-button-icon icon-name="utility:close" alternative-text="Remove" data-id={l.id} onclick={removeLine}></lightning-button-icon></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+
+        <p class="slds-m-top_medium">Order Total: {orderTotal}</p>
+        <lightning-button variant="brand" label="Submit Order" onclick={submitOrder}></lightning-button>
+      </template>
+    </div>
+  </lightning-card>
+</template>

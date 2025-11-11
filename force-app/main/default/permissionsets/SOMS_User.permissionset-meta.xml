@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+  <label>SOMS User</label>
+  <userPermissions>
+    <enabled>true</enabled>
+    <name>ApiEnabled</name>
+  </userPermissions>
+  <objectPermissions>
+    <object>Product__c</object>
+    <allowCreate>true</allowCreate>
+    <allowDelete>true</allowDelete>
+    <allowEdit>true</allowEdit>
+    <allowRead>true</allowRead>
+    <modifyAllRecords>false</modifyAllRecords>
+    <viewAllRecords>false</viewAllRecords>
+  </objectPermissions>
+  <objectPermissions>
+    <object>Order__c</object>
+    <allowCreate>true</allowCreate>
+    <allowDelete>true</allowDelete>
+    <allowEdit>true</allowEdit>
+    <allowRead>true</allowRead>
+  </objectPermissions>
+  <classAccesses>
+    <apexClass>OrderController</apexClass>
+  </classAccesses>
+  <classAccesses>
+    <apexClass>ProductPricingService</apexClass>
+  </classAccesses>
+</PermissionSet>

@@ -1,0 +1,53 @@
+name: CI/CD — Deploy to Salesforce
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Salesforce org and run tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node (for sfdx)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install sfdx CLI
+        run: |
+          npm install -g sfdx-cli
+
+      - name: Authenticate to Salesforce (SFDX_AUTH_URL or JWT)
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+          SF_JWT_KEY: ${{ secrets.SF_JWT_KEY }}
+          SF_USERNAME: ${{ secrets.SF_USERNAME }}
+          SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
+        run: |
+          set -e
+          if [ -n "$SFDX_AUTH_URL" ]; then
+            echo "Using SFDX_AUTH_URL for auth..."
+            echo "$SFDX_AUTH_URL" > sfdx_auth.txt
+            sfdx auth:sfdxurl:store -f sfdx_auth.txt --setdefaultusername
+          elif [ -n "$SF_CLIENT_ID" ] && [ -n "$SF_JWT_KEY" ] && [ -n "$SF_USERNAME" ]; then
+            echo "Using JWT auth..."
+            echo "$SF_JWT_KEY" > server.key
+            chmod 600 server.key
+            sfdx auth:jwt:grant --clientid "$SF_CLIENT_ID" --jwtkeyfile server.key --username "$SF_USERNAME" --instanceurl "${SF_INSTANCE_URL:-https://login.salesforce.com}"
+          else
+            echo "ERROR: No supported authentication secret found. Set SFDX_AUTH_URL OR SF_CLIENT_ID + SF_JWT_KEY + SF_USERNAME."
+            exit 1
+          fi
+
+      - name: Deploy metadata (force-app)
+        run: |
+          sfdx force:source:deploy -p force-app -w 10
+
+      - name: Run Apex tests
+        run: |
+          sfdx force:apex:test:run --resultformat human --wait 10
